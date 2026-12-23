@@ -25,3 +25,6 @@ screenshots-private/
 .config/hypr/local.lua
 .config/QtProject.conf
 .config/ktrashrc
+
+# Python bytecode
+__pycache__/

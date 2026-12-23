@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: git ls-files '*.sh' 'bin/*' | xargs shellcheck -e SC1090,SC1091
+      - name: Tests
+        run: python3 tests/test_portability.py
