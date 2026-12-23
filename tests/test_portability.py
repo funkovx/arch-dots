@@ -122,6 +122,7 @@ class Portability(unittest.TestCase):
                     "mkinitcpio": f"echo new-initramfs > '{image}'\nexit {1 if fail else 0}",
                     "lsinitcpio": "echo usr/share/plymouth/themes/arch-minimal/logo.png",
                     "grub-mkconfig": 'echo "linux /vmlinuz quiet splash" > "$2"',
+                    "grub-script-check": "exit 0",
                     "systemctl": "exit 0",
                 }
                 for name, body in stubs.items():
