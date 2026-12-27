@@ -1,42 +1,51 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 36,
-    "spacing": 4,
-    "modules-left": ["ext/workspaces", "hyprland/window"],
-    "modules-center": ["idle_inhibitor", "clock"],
+    "height": 34,
+    "spacing": 0,
+    "modules-left": ["custom/launcher", "hyprland/window"],
+    "modules-center": ["ext/workspaces"],
     "modules-right": [
-        "custom/temperature",
+        "tray",
+        "idle_inhibitor",
+        "network#speed",
         "pulseaudio",
+        "bluetooth",
         "hyprland/language",
-        "network",
-        "backlight",
         "battery",
-        "custom/quick-settings"
+        "network",
+        "custom/quick-settings",
+        "clock"
     ],
+
+    "custom/launcher": {
+        "format": "\uf303",
+        "tooltip": false,
+        "on-click": "rofi -show drun",
+        "on-click-right": "~/.config/hypr/scripts/help.py"
+    },
+
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 40,
+        "separate-outputs": true,
+        "rewrite": {
+            ".*Mozilla Firefox.*": "Firefox",
+            ".* — Dolphin": "Dolphin",
+            ".*Code - OSS": "Code",
+            "Telegram.*": "Telegram"
+        }
+    },
 
     "ext/workspaces": {
         "sort-by-name": true,
         "all-outputs": true,
-        "format": "{name}",
+        "format": " ",
         "on-click": "activate"
     },
 
-    "hyprland/window": {
-        "format": "{}",
-        "max-length": 25,
-        "separate-outputs": true
-    },
-
-    "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": {"activated": "", "deactivated": ""},
-        "tooltip": true
-    },
-
     "clock": {
-        "format": "{:%H:%M}",
-        "format-alt": "{:%A, %d %B %Y}",
+        "format": "{:%a %d %b  %H:%M}",
         "tooltip-format": "<tt><small>{calendar}</small></tt>",
         "calendar": {
             "mode": "month",
@@ -45,32 +54,20 @@
                 "today": "<span background='#e0e0e0' foreground='#0d0d0d'><b>{}</b></span>"
             }
         },
-        "actions": {
-            "on-click-right": "mode"
-        }
+        "on-click": "swaync-client -t -sw"
     },
 
-    "custom/temperature": {
-        "exec": "~/.config/waybar/scripts/cpu-temperature.py",
-        "return-type": "json",
-        "interval": 5,
-        "tooltip": true
+    "tray": {
+        "icon-size": 16,
+        "spacing": 12
     },
 
-    "pulseaudio": {
+    "idle_inhibitor": {
         "format": "{icon}",
-        "format-muted": "󰝟",
-        "format-icons": {"default": ["󰕿", "󰖀", "󰕾"]},
-        "on-click": "~/.config/waybar/scripts/quick-settings.py sound",
-        "tooltip-format": "Volume: {volume}%"
-    },
-
-    "backlight": {
-        "format": "☀",
-        "on-click": "~/.config/waybar/scripts/quick-settings.py brightness",
-        "on-scroll-up": "brightnessctl s +1%",
-        "on-scroll-down": "brightnessctl s 1%-",
-        "tooltip-format": "Brightness: {percent}%"
+        "format-icons": {"activated": "\udb80\udd76", "deactivated": "\udb83\udfaa"},
+        "timeout": 60,
+        "tooltip-format-activated": "Screen stays on (switches itself off in {timeleft} min)",
+        "tooltip-format-deactivated": "Screen turns off when idle"
     },
 
     "hyprland/language": {
@@ -79,33 +76,59 @@
         "format-ru": "RU"
     },
 
+    "pulseaudio": {
+        "format": "{icon}",
+        "format-muted": "\udb81\udf5f",
+        "format-icons": {"default": ["\udb81\udd7f", "\udb81\udd80", "\udb81\udd7e"]},
+        "on-click": "~/.config/waybar/scripts/quick-settings.py sound",
+        "on-scroll-up": "~/.config/hypr/scripts/osd.sh volume up",
+        "on-scroll-down": "~/.config/hypr/scripts/osd.sh volume down",
+        "tooltip-format": "Volume: {volume}%"
+    },
+
+    "bluetooth": {
+        "format": "\udb80\udcaf",
+        "format-connected": "\udb80\udcb1",
+        "format-disabled": "\udb80\udcb2",
+        "format-off": "\udb80\udcb2",
+        "format-no-controller": "",
+        "tooltip-format": "Bluetooth: {status}",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "on-click": "~/.config/waybar/scripts/quick-settings.py"
+    },
+
     "network": {
         "format-wifi": "{icon}",
-        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-        "format-ethernet": "󰈀",
-        "format-disconnected": "󰤭",
+        "format-icons": ["\udb82\udd2f", "\udb82\udd1f", "\udb82\udd22", "\udb82\udd25", "\udb82\udd28"],
+        "format-ethernet": "\udb80\ude00",
+        "format-disconnected": "\udb82\udd2d",
         "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}",
         "on-click": "~/.config/waybar/scripts/quick-settings.py wifi"
     },
 
+    "network#speed": {
+        "interval": 3,
+        "format": "↓{bandwidthDownBytes}\n↑{bandwidthUpBytes}",
+        "format-disconnected": "",
+        "tooltip": false
+    },
+
     "battery": {
         "states": {
-            "good": 95,
             "warning": 30,
             "critical": 15
         },
-        "format": "󰁹 {capacity}%",
-        "format-charging": " {capacity}%",
-        "format-plugged": " {capacity}%",
+        "format": "{capacity}",
+        "format-charging": "{capacity}\udb85\udc0b",
+        "format-plugged": "{capacity}\udb85\udc0b",
         "tooltip-format": "Battery: {capacity}% · {timeTo}",
         "on-click": "~/.config/waybar/scripts/quick-settings.py power"
     },
 
     "custom/quick-settings": {
-        "format": "󰒓",
-        "tooltip": "Quick settings",
-        "exec": "nmcli -w 10 device wifi rescan >/dev/null 2>&1; printf ready",
-        "interval": 60,
+        "format": " ",
+        "tooltip-format": "Quick settings",
         "on-click": "~/.config/waybar/scripts/quick-settings.py"
     }
 }

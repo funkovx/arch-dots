@@ -4,20 +4,7 @@ set -e
 DOTFILES_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 CONFIG_DIR="$HOME/.config"
 source "$DOTFILES_DIR/lib/install-common.sh"
-
-PKG_MINIMAL=(git curl htop zsh networkmanager base-devel fastfetch python grub plymouth)
-PKG_EXTENDED=(
-    firefox dolphin hyprland waybar kitty hyprlock hyprpolkitagent
-    greetd greetd-tuigreet python rofi ttf-jetbrains-mono-nerd
-    code telegram-desktop qemu-full virt-manager libvirt dnsmasq
-    kvantum qt5-wayland qt6-wayland hypridle xdg-utils
-    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
-    kde-cli-tools archlinux-xdg-menu imv zathura zathura-pdf-mupdf copyq
-    brightnessctl playerctl
-    bluez bluez-utils pipewire pipewire-pulse wireplumber libpulse
-    gtk3 gtk-layer-shell python-gobject power-profiles-daemon libnotify
-)
-PKG_AUR_EXTENDED=(hyprshot libinput-gestures)
+source "$DOTFILES_DIR/lib/packages.sh"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -115,7 +102,7 @@ if [[ "$install_type" == "2" ]]; then
 
 fi
 
-# ── 4. oh-my-zsh + powerlevel10k ────────────────────────────────────────────
+# ── 4. oh-my-zsh ────────────────────────────────────────────────────────────
 
 info "Installing Oh My Zsh..."
 if [[ ! -d "$HOME/.oh-my-zsh/templates" ]]; then
@@ -125,19 +112,12 @@ else
     log "Oh My Zsh already installed"
 fi
 
-P10K_DIR="$HOME/.oh-my-zsh/custom/themes/powerlevel10k"
-if [[ ! -d "$P10K_DIR" ]]; then
-    info "Cloning Powerlevel10k..."
-    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$P10K_DIR"
-else
-    log "Powerlevel10k already installed"
-fi
-
 # ── 5. symlinks ──────────────────────────────────────────────────────────────
 
 info "Linking dotfiles..."
 mkdir -p "$CONFIG_DIR"
 
+link_shell
 if [[ "$install_type" == 2 ]]; then
     link_configs
 fi
@@ -154,7 +134,7 @@ if [[ ! -f "$HOME/.zshrc" ]]; then
         curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/templates/zshrc.zsh-template -o "$HOME/.zshrc"
     fi
 fi
-sed -i 's/^ZSH_THEME=.*/ZSH_THEME="powerlevel10k\/powerlevel10k"/' "$HOME/.zshrc"
+configure_zsh
 
 # ── 7. default shell ─────────────────────────────────────────────────────────
 

@@ -3,19 +3,19 @@ window#quick-settings {
 }
 
 dialog {
-    background: #202020;
+    background: #141414;
     color: #f2f2f2;
-    font-family: "JetBrainsMono Nerd Font Mono", monospace;
+    font-family: "Inter", sans-serif;
     font-size: 13px;
 }
 
 .panel {
-    background: #202020;
+    background: #141414;
     color: #f2f2f2;
-    font-family: "JetBrainsMono Nerd Font Mono", monospace;
+    font-family: "Inter", sans-serif;
     font-size: 13px;
-    border: 1px solid #555555;
-    border-radius: 12px;
+    border: 1px solid #2a2a2a;
+    border-radius: 18px;
 }
 
 label {
@@ -28,17 +28,17 @@ label.title {
 }
 
 .card {
-    background: #303030;
-    border: 1px solid #444444;
-    border-radius: 10px;
+    background: #1f1f1f;
+    border: none;
+    border-radius: 14px;
     padding: 10px;
 }
 
 button {
-    background: #3b3b3b;
+    background: #2b2b2b;
     color: #f2f2f2;
-    border: 1px solid #555555;
-    border-radius: 7px;
+    border: none;
+    border-radius: 10px;
     padding: 7px 10px;
     box-shadow: none;
     text-shadow: none;
@@ -60,13 +60,13 @@ button.close {
 }
 
 switch {
-    background: #555555;
-    border: 1px solid #777777;
+    background: #3a3a3a;
+    border: none;
     border-radius: 20px;
 }
 
 switch:checked {
-    background: #d0d0d0;
+    background: #ff4d4d;
 }
 
 switch slider {
@@ -75,11 +75,11 @@ switch slider {
 }
 
 switch:checked slider {
-    background: #303030;
+    background: #ffffff;
 }
 
 scale trough {
-    background: #555555;
+    background: #3a3a3a;
     border-radius: 5px;
     min-height: 7px;
 }
@@ -144,8 +144,8 @@ notebook tab:checked {
 }
 
 .audio-device {
-    background: #383838;
-    border: 1px solid #555555;
+    background: #262626;
+    border: none;
     border-radius: 8px;
     padding: 7px;
 }

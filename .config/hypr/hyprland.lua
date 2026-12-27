@@ -27,9 +27,14 @@ local menu         = "rofi -show drun"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- One supervised idle daemon: systemd restarts it if it crashes.
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE && pkill -x hypridle; systemctl --user restart hypridle")
+    hl.exec_cmd("swaybg -m fill -i ~/.config/hypr/wallpaper.png")
     hl.exec_cmd("waybar")
-    -- Do not create a second idle daemon after a config reload/restart.
-    hl.exec_cmd("pgrep -x hypridle >/dev/null || hypridle")
+    hl.exec_cmd("swaync")
+    hl.exec_cmd("swayosd-server")
+    -- Without this cache Dolphin asks which application to use for every file.
+    hl.exec_cmd("kbuildsycoca6 --noincremental")
     hl.exec_cmd("command -v throne >/dev/null 2>&1 && throne", { workspace = "9 silent" })
     hl.exec_cmd("copyq --start-server")
 end)
@@ -41,7 +46,7 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
-hl.env("QT_STYLE_OVERRIDE", "kvantum")
+hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("XDG_MENU_PREFIX", "arch-")
 
 -----------------------
@@ -56,8 +61,8 @@ hl.config({
         border_size = 1,
 
         col = {
-            active_border = "rgba(ffffffff)",
-            inactive_border = "rgba(333333aa)",
+            active_border = "rgba(ffffff38)",
+            inactive_border = "rgba(ffffff14)",
         },
 
         resize_on_border = true,
@@ -66,17 +71,17 @@ hl.config({
     },
 
     decoration = {
-        rounding = 8,
-        rounding_power = 2,
+        rounding = 12,
+        rounding_power = 2.4,
 
         active_opacity = 1.0,
-        inactive_opacity = 0.93,
+        inactive_opacity = 1.0,
 
         shadow = {
             enabled = true,
-            range = 8,
+            range = 28,
             render_power = 3,
-            color = 0xcc000000,
+            color = 0x99000000,
         },
 
         blur = {
@@ -100,6 +105,7 @@ hl.animation({ leaf = "windowsOut",      enabled = true, speed = 1.8, bezier = "
 hl.animation({ leaf = "border",          enabled = true, speed = 6.7, bezier = "smooth" })
 hl.animation({ leaf = "fade",            enabled = true, speed = 1.8, bezier = "smooth" })
 hl.animation({ leaf = "workspaces",      enabled = true, speed = 1.8, bezier = "smooth", style = "fade" })
+hl.animation({ leaf = "layers",          enabled = true, speed = 2.2, bezier = "smooth", style = "slide" })
 hl.animation({ leaf = "specialWorkspace",enabled = true, speed = 1.8, bezier = "smooth", style = "fade" })
 
 hl.config({
@@ -114,6 +120,11 @@ hl.config({
 
     misc = {
         disable_hyprland_logo = true,
+        background_color = 0xff000000,
+
+        -- hypridle switches the panel off; any input switches it back on.
+        key_press_enables_dpms = true,
+        mouse_move_enables_dpms = true,
     },
 })
 
@@ -160,57 +171,53 @@ end
 
 local mainMod = "SUPER"
 
-hl.bind(mainMod .. " + t", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + q", hl.dsp.window.close())
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 1 }))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/hypr/scripts/game-mode.py"))
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("rofi -show drun"))
-
--- waybar
-hl.bind("ALT + W", hl.dsp.exec_cmd("killall -SIGUSR2 waybar"))
-
--- hyprlock
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
-
--- hyprshot
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprshot -m region -o ~/Pictures/Screenshots -f screenshot_$(date +%Y-%m-%d_%H-%M).png"))
-
--- clipboard
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("copyq show"))
-
--- fullscreen
-hl.bind(mainMod .. " + U", hl.dsp.window.fullscreen({ mode = 0 }))
-
--- переключение по рабочим столам mainMod + [0-9]
--- перенос активного окна mainMod + SHIFT + [0-9]
-for i = 1, 10 do
-    local key = i % 10 -- 10 -> клавиша 0
-    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+-- Every described bind appears in the Super+comma help.
+local function bind(keys, action, description)
+    hl.bind(keys, action, { description = description })
 end
 
--- special workspace (scratchpad)
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+bind(mainMod .. " + comma", hl.dsp.exec_cmd("~/.config/hypr/scripts/help.py"), "Settings and shortcuts")
+bind(mainMod .. " + A", hl.dsp.exec_cmd(menu), "Applications")
+bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal), "Terminal")
+bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), "Files")
+bind(mainMod .. " + V", hl.dsp.exec_cmd("copyq show"), "Clipboard history")
+bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"), "Notifications")
+bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprshot -m region -o ~/Pictures/Screenshots -f screenshot_$(date +%Y-%m-%d_%H-%M).png"), "Screenshot of an area")
 
--- перемещение / ресайз окон мышью
-hl.bind(mainMod .. " + Z", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + X", hl.dsp.window.resize(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+bind(mainMod .. " + Q", hl.dsp.window.close(), "Close window")
+bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 1 }), "Maximize window")
+bind(mainMod .. " + U", hl.dsp.window.fullscreen({ mode = 0 }), "Fullscreen")
+bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }), "Float window")
 
--- мультимедиа-клавиши (громкость / яркость)
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
+bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"), "Lock screen")
+bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/hypr/scripts/game-mode.py"), "Game mode")
+bind(mainMod .. " + B", hl.dsp.exec_cmd("pkill -SIGUSR1 -x waybar"), "Hide or show the bar")
+bind("ALT + W", hl.dsp.exec_cmd("pkill -SIGUSR2 -x waybar"), "Reload the bar")
+bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), "Log out")
 
--- медиаплеер (нужен playerctl)
+for i = 1, 10 do
+    local key = i % 10 -- workspace 10 is on the 0 key
+    bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }), "Workspace " .. i)
+    bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), "Move window to workspace " .. i)
+end
+
+bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), "Scratchpad")
+bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), "Move window to scratchpad")
+
+hl.bind(mainMod .. " + Z", hl.dsp.window.drag(), { mouse = true, description = "Move window with the pointer" })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Move window" })
+hl.bind(mainMod .. " + X", hl.dsp.window.resize(), { mouse = true, description = "Resize window with the pointer" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
+
+-- Volume and brightness, with an on-screen level.
+local osd = "~/.config/hypr/scripts/osd.sh "
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osd .. "volume up"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osd .. "volume down"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd(osd .. "volume mute"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(osd .. "mic mute"), { locked = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(osd .. "brightness up"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(osd .. "brightness down"), { locked = true, repeating = true })
+
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
@@ -275,10 +282,10 @@ hl.window_rule({
     pin = true,
 })
 
--- rofi
-hl.window_rule({
-    name = "rofi-float",
-    match = { class = "rofi" },
-    float = true,
-    center = true,
+-- The application drawer rises from the bottom edge.
+hl.layer_rule({
+    name = "rofi-drawer",
+    match = { namespace = "rofi" },
+    animation = "slide bottom",
+    dim_around = true,
 })

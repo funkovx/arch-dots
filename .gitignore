@@ -28,3 +28,6 @@ screenshots-private/
 
 # Python bytecode
 __pycache__/
+
+# Night LED animation mode, chosen per machine
+.config/night-led/mode

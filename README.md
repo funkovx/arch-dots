@@ -18,7 +18,7 @@ cd ~/.dotfiles
 
 | Profile | Configuration |
 | --- | --- |
-| Minimal | Base tools, Zsh, NetworkManager, fastfetch, Plymouth |
+| Minimal | Base tools, Zsh with the Night LED prompt, NetworkManager, fastfetch, Plymouth |
 | Extended | Minimal profile plus Hyprland, Waybar, Rofi, greetd/tuigreet, desktop applications and KVM tools |
 
 Existing configuration is backed up before linking. Boot files are validated
@@ -29,6 +29,15 @@ before replacement. The installer does not reboot automatically.
 ```sh
 ./sync.sh
 ```
+
+Pulls the repository, installs packages that are missing and relinks the
+configuration. Local edits are stashed first.
+
+## Usage
+
+- `Super+,` opens a searchable list of settings and shortcuts.
+- `why-awake` shows what keeps the screen from turning off.
+- `blackhole` replays the terminal animation; `night-led off` disables it.
 
 ## Screenshots
 

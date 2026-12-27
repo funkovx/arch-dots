@@ -198,6 +198,37 @@ class Portability(unittest.TestCase):
                 (hwmon / "temp2_input").write_text(raw)
                 self.assertEqual(sensor.temperature(root), int(raw) / 1000)
 
+    def test_help_lists_described_binds(self):
+        helper = module("hypr_help", ROOT / ".config/hypr/scripts/help.py")
+        binds = [{"modmask": 65, "key": "S", "description": "Move <window>"},
+                 {"modmask": 64, "key": "comma", "description": "Settings"},
+                 {"modmask": 0, "key": "XF86AudioMute", "description": "Mute"},
+                 {"modmask": 64, "key": "Z", "description": ""}]
+        self.assertEqual(helper.rows(binds), [("Move <window>", "Super + Shift + S"), ("Settings", "Super + ,")])
+        self.assertIn("Move &lt;window&gt;", helper.line("Move <window>", ""))
+
+    def test_zsh_prompt_switch_is_reversible_and_idempotent(self):
+        original = ('if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-x.zsh" ]]; then\n'
+                    '  source "x"\nfi\nZSH_THEME="powerlevel10k/powerlevel10k"\nalias ll="ls -l"\n'
+                    '[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh\n')
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            (home / ".zshrc").write_text(original)
+            run = lambda: subprocess.run(
+                ["bash", "-eu", "-c", 'source "$1"; configure_zsh', "_", str(ROOT / "lib/install-common.sh")],
+                env={**os.environ, "HOME": temp, "XDG_STATE_HOME": str(home / "state")},
+                check=True, capture_output=True)
+            run()
+            first = (home / ".zshrc").read_text()
+            run()
+            self.assertEqual((home / ".zshrc").read_text(), first)
+            active = [line for line in first.splitlines() if not line.startswith("#")]
+            self.assertFalse([line for line in active if "p10k" in line or "powerlevel10k" in line])
+            self.assertIn('ZSH_THEME=""', active)
+            self.assertIn('alias ll="ls -l"', active)
+            backups = list((home / "state/dotfiles/backups").glob("*/.zshrc"))
+            self.assertEqual([path.read_text() for path in backups], [original])
+
 
 if __name__ == "__main__":
     unittest.main()

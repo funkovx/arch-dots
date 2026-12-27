@@ -1,0 +1,16 @@
+{
+  "logo": { "type": "none" },
+  "display": { "separator": "", "key": { "width": 10 }, "color": { "keys": "38;2;214;44;50", "title": "38;2;255;77;77" } },
+  "modules": [
+    "title", { "type": "separator", "string": "─" },
+    { "type": "os", "key": "os" },
+    { "type": "host", "key": "host" },
+    { "type": "uptime", "key": "uptime" },
+    { "type": "display", "key": "display" },
+    { "type": "memory", "key": "memory" },
+    { "type": "disk", "key": "disk", "showRegular": true, "showExternal": true,
+      "format": "{mountpoint}  {size-used} / {size-total} ({size-percentage})" },
+    { "type": "battery", "key": "battery" },
+    { "type": "poweradapter", "key": "adapter" }
+  ]
+}
