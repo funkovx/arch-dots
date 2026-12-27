@@ -2,7 +2,7 @@
 # Package lists shared by install.sh and sync.sh.
 # shellcheck disable=SC2034
 
-PKG_MINIMAL=(git curl htop zsh zsh-autosuggestions networkmanager base-devel fastfetch python grub plymouth)
+PKG_MINIMAL=(git curl htop zsh zsh-autosuggestions grc networkmanager base-devel fastfetch python grub plymouth)
 PKG_EXTENDED=(
     firefox nautilus sushi gvfs gvfs-mtp file-roller adw-gtk-theme dolphin ark mpv hyprland waybar kitty hyprlock hyprpolkitagent
     greetd greetd-tuigreet rofi swaybg swaync swayosd

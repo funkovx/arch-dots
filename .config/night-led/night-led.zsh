@@ -222,3 +222,18 @@ _nl_focus_on()  { _nl_blur=0; [[ -n $_nl_fd ]] && print -n '\e[?1004h'; return 0
 _nl_focus_off() { print -n '\e[?1004l' }
 add-zsh-hook precmd _nl_focus_on
 add-zsh-hook preexec _nl_focus_off
+
+# --- coloured output ----------------------------------------------------------
+# Addresses, sizes and states in network and system commands. Only on screen:
+# pipes and files get plain text. Interactive commands are left alone.
+() {
+  local c
+  if (( $+commands[grc] )); then
+    for c in df dig findmnt free ifconfig lsblk lsof mount netstat nmap ping ping6 ps ss traceroute traceroute6 whois; do
+      (( $+commands[$c] )) && functions[$c]="grc --colour=auto ${commands[$c]} \"\$@\""
+    done
+    (( $+commands[arp] )) && functions[arp]="grc --colour=auto -c conf.ifconfig ${commands[arp]} \"\$@\""
+  fi
+  [[ $OSTYPE == linux* ]] && alias ip='ip -color=auto'
+  return 0
+}
