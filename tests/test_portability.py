@@ -207,6 +207,19 @@ class Portability(unittest.TestCase):
         self.assertEqual(helper.rows(binds), [("Move <window>", "Super + Shift + S"), ("Settings", "Super + ,")])
         self.assertIn("Move &lt;window&gt;", helper.line("Move <window>", ""))
 
+    def test_clipboard_rows(self):
+        clipboard = module("hypr_clipboard", ROOT / ".config/hypr/scripts/clipboard.py")
+        self.assertEqual(clipboard.row("7\ta <b>  c"), ("a &lt;b&gt; c", "text-x-generic-symbolic"))
+        self.assertEqual(clipboard.row("8\thttps://example.com")[1], "web-browser-symbolic")
+        with tempfile.TemporaryDirectory() as temp:
+            clipboard.THUMBNAILS = Path(temp)
+            clipboard.cliphist = lambda *_args, **_kwargs: b"image"
+            text, icon = clipboard.row("9\t[[ binary data 12 KiB png 640x480 ]]")
+            self.assertIn("640x480", text)
+            self.assertEqual(Path(icon).read_bytes(), b"image")
+            clipboard.prune(["7\ttext"])
+            self.assertFalse(Path(icon).exists())
+
     def test_zsh_prompt_switch_is_reversible_and_idempotent(self):
         original = ('if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-x.zsh" ]]; then\n'
                     '  source "x"\nfi\nZSH_THEME="powerlevel10k/powerlevel10k"\nalias ll="ls -l"\n'

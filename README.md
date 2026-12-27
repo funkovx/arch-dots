@@ -36,6 +36,8 @@ configuration. Local edits are stashed first.
 ## Usage
 
 - `Super+,` opens a searchable list of settings and shortcuts.
+- `Super+V` opens the clipboard history, `Super+Escape` the lock and power menu.
+- `Space` previews the selected file in Files.
 - `why-awake` shows what keeps the screen from turning off.
 - `blackhole` replays the terminal animation; `night-led off` disables it.
 

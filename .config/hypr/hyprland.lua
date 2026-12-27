@@ -18,7 +18,7 @@ hl.monitor({
 ---------------------
 
 local terminal    = "kitty"
-local fileManager  = "dolphin"
+local fileManager = "nautilus --new-window"
 local menu         = "rofi -show drun"
 
 -------------------
@@ -36,7 +36,9 @@ hl.on("hyprland.start", function()
     -- Without this cache Dolphin asks which application to use for every file.
     hl.exec_cmd("kbuildsycoca6 --noincremental")
     hl.exec_cmd("command -v throne >/dev/null 2>&1 && throne", { workspace = "9 silent" })
-    hl.exec_cmd("copyq --start-server")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("~/.config/hypr/scripts/desktop-settings.sh")
 end)
 
 -------------------------------
@@ -177,10 +179,11 @@ local function bind(keys, action, description)
 end
 
 bind(mainMod .. " + comma", hl.dsp.exec_cmd("~/.config/hypr/scripts/help.py"), "Settings and shortcuts")
+bind(mainMod .. " + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/system-menu.py"), "Lock, sleep, shut down")
 bind(mainMod .. " + A", hl.dsp.exec_cmd(menu), "Applications")
 bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal), "Terminal")
 bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), "Files")
-bind(mainMod .. " + V", hl.dsp.exec_cmd("copyq show"), "Clipboard history")
+bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/clipboard.py"), "Clipboard history")
 bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"), "Notifications")
 bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprshot -m region -o ~/Pictures/Screenshots -f screenshot_$(date +%Y-%m-%d_%H-%M).png"), "Screenshot of an area")
 
@@ -189,7 +192,7 @@ bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 1 }), "Maximize window
 bind(mainMod .. " + U", hl.dsp.window.fullscreen({ mode = 0 }), "Fullscreen")
 bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }), "Float window")
 
-bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"), "Lock screen")
+bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), "Lock screen")
 bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/hypr/scripts/game-mode.py"), "Game mode")
 bind(mainMod .. " + B", hl.dsp.exec_cmd("pkill -SIGUSR1 -x waybar"), "Hide or show the bar")
 bind("ALT + W", hl.dsp.exec_cmd("pkill -SIGUSR2 -x waybar"), "Reload the bar")
@@ -272,20 +275,18 @@ hl.window_rule({
     pin = true,
 })
 
--- copyq (менеджер буфера обмена)
-hl.window_rule({
-    name = "copyq-float",
-    match = { class = "com.github.hluk.copyq" },
-    float = true,
-    center = true,
-    size = "700 450",
-    pin = true,
+-- The control panel covers the screen to catch outside clicks, so it fades
+-- instead of sliding.
+hl.layer_rule({
+    name = "quick-settings-fade",
+    match = { namespace = "waybar-quick-settings" },
+    animation = "fade",
 })
 
--- The application drawer rises from the bottom edge.
-hl.layer_rule({
-    name = "rofi-drawer",
-    match = { namespace = "rofi" },
-    animation = "slide bottom",
-    dim_around = true,
+-- Quick Look (Space in Files)
+hl.window_rule({
+    name = "quick-look",
+    match = { class = "org.gnome.NautilusPreviewer" },
+    float = true,
+    center = true,
 })

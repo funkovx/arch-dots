@@ -21,8 +21,8 @@
     "custom/launcher": {
         "format": "\uf303",
         "tooltip": false,
-        "on-click": "rofi -show drun",
-        "on-click-right": "~/.config/hypr/scripts/help.py"
+        "on-click": "~/.config/hypr/scripts/system-menu.py",
+        "on-click-right": "rofi -show drun"
     },
 
     "hyprland/window": {
@@ -95,7 +95,7 @@
         "tooltip-format": "Bluetooth: {status}",
         "tooltip-format-connected": "{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}",
-        "on-click": "~/.config/waybar/scripts/quick-settings.py"
+        "on-click": "~/.config/waybar/scripts/quick-settings.py bluetooth"
     },
 
     "network": {

@@ -1,0 +1,36 @@
+/* Neutral near-black surfaces for Files and other GNOME applications. */
+@define-color window_bg_color #141414;
+@define-color window_fg_color #ededed;
+@define-color view_bg_color #141414;
+@define-color view_fg_color #ededed;
+@define-color headerbar_bg_color #141414;
+@define-color headerbar_backdrop_color #141414;
+@define-color sidebar_bg_color #1c1c1c;
+@define-color sidebar_backdrop_color #1c1c1c;
+@define-color sidebar_fg_color #d6d6d6;
+@define-color headerbar_fg_color #ededed;
+@define-color popover_fg_color #ededed;
+@define-color dialog_fg_color #ededed;
+@define-color card_fg_color #ededed;
+@define-color popover_bg_color #1f1f1f;
+@define-color dialog_bg_color #1f1f1f;
+@define-color card_bg_color #1f1f1f;
+
+:root {
+    --window-bg-color: #141414;
+    --view-bg-color: #141414;
+    --headerbar-bg-color: #141414;
+    --headerbar-backdrop-color: #141414;
+    --sidebar-bg-color: #1c1c1c;
+    --sidebar-backdrop-color: #1c1c1c;
+    --window-fg-color: #ededed;
+    --view-fg-color: #ededed;
+    --headerbar-fg-color: #ededed;
+    --sidebar-fg-color: #d6d6d6;
+    --popover-fg-color: #ededed;
+    --dialog-fg-color: #ededed;
+    --card-fg-color: #ededed;
+    --popover-bg-color: #1f1f1f;
+    --dialog-bg-color: #1f1f1f;
+    --card-bg-color: #1f1f1f;
+}

@@ -1,3 +1,4 @@
 [server]
-top_margin = 0.05
+# Position of the lower edge of the indicator, as a share of the screen height.
+top_margin = 0.13
 duration = 1200

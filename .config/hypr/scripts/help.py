@@ -10,9 +10,12 @@ PANEL = str(Path.home() / ".config/waybar/scripts/quick-settings.py")
 SETTINGS = [
     ("Quick settings", [PANEL]),
     ("Wi-Fi", [PANEL, "wifi"]),
+    ("Bluetooth", [PANEL, "bluetooth"]),
     ("Sound", [PANEL, "sound"]),
     ("Brightness", [PANEL, "brightness"]),
     ("Power mode", [PANEL, "power"]),
+    ("Clipboard history", [str(Path(__file__).with_name("clipboard.py"))]),
+    ("Lock, sleep, shut down", [str(Path(__file__).with_name("system-menu.py"))]),
     ("Notifications", ["swaync-client", "-t", "-sw"]),
     ("Why is the screen not turning off?", ["kitty", "--hold", str(Path.home() / ".local/bin/why-awake")]),
 ]
