@@ -1,139 +1,150 @@
+/* Flat menu bar: no background, no pills. Text is light grey rather than pure
+   white because it stays in one place on an OLED panel. */
+
 * {
     border: none;
     border-radius: 0;
-    font-family: "JetBrainsMono Nerd Font Mono", "JetBrainsMono Nerd Font", monospace;
+    font-family: "Inter", "JetBrainsMono Nerd Font Propo", sans-serif;
     font-size: 13px;
+    font-weight: 500;
     min-height: 0;
 }
 
 window#waybar {
-    background-color: #0d0d0d;
-    border-bottom: 1px solid #1e1e1e;
-    color: #e0e0e0;
+    background: transparent;
+    color: #d6d6d6;
 }
 
-/* ── Workspaces ─────────────────────────────────────────── */
-
-#workspaces {
-    margin: 4px 4px 4px 8px;
-    padding: 0 4px;
-    background-color: #1a1a1a;
-    border-radius: 10px;
+#custom-launcher {
+    padding: 0 10px 0 16px;
+    font-size: 16px;
 }
+
+#window {
+    padding: 0 8px;
+    font-weight: 700;
+}
+
+/* ── Workspaces: dots, the current one is a wide pill ───── */
 
 #workspaces button {
-    padding: 2px 10px;
-    color: #555555;
-    background-color: transparent;
-    border-radius: 8px;
-    transition: all 0.15s ease;
+    min-width: 7px;
+    min-height: 7px;
+    margin: 13px 4px;
+    padding: 0;
+    border-radius: 7px;
+    background: #5c5c5c;
+    color: transparent;
+    font-size: 1px;
+    box-shadow: none;
+    text-shadow: none;
+    transition: min-width 0.15s ease;
+}
+
+#workspaces button label {
+    font-size: 1px;
 }
 
 #workspaces button:hover {
-    background-color: #242424;
-    color: #cccccc;
+    background: #9a9a9a;
 }
 
-#workspaces button.active {
-    background-color: #2a2a2a;
-    color: #ffffff;
-    font-weight: bold;
-    border-bottom: 2px solid #ffffff;
+#workspaces button.active,
+#workspaces button.focused {
+    min-width: 24px;
+    background: #d6d6d6;
 }
 
 #workspaces button.urgent {
-    background-color: #3a1a1a;
-    color: #ffffff;
+    background: #e05252;
 }
 
-/* ── Window title ───────────────────────────────────────── */
+/* ── Status icons ───────────────────────────────────────── */
 
-#window {
-    padding: 0 12px;
-    color: #555555;
-    font-size: 12px;
-}
-
-/* ── Shared pill style ──────────────────────────────────── */
-
-#clock,
+#tray,
 #idle_inhibitor,
-#custom-temperature,
 #pulseaudio,
-#network,
-#backlight,
-#battery,
-#language,
-#custom-quick-settings {
-    padding: 2px 12px;
-    margin: 4px 2px;
-    border-radius: 10px;
-    background-color: #1a1a1a;
-    color: #cccccc;
+#bluetooth,
+#network {
+    padding: 0 9px;
 }
 
-/* ── Clock ──────────────────────────────────────────────── */
+#idle_inhibitor,
+#pulseaudio,
+#bluetooth,
+#network {
+    font-size: 17px;
+}
+
+#network.speed {
+    font-family: "GeistMono Nerd Font Propo", monospace;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* Outlined badge */
+#language {
+    margin: 8px 9px;
+    padding: 0 6px;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Filled badge */
+#battery {
+    margin: 9px;
+    padding: 0 7px;
+    border-radius: 6px;
+    background: #d6d6d6;
+    color: #0a0a0c;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#custom-quick-settings {
+    min-width: 16px;
+    padding: 0 9px;
+    background: url("icons/control-center.svg") no-repeat center;
+    background-size: 16px 16px;
+}
 
 #clock {
-    color: #ffffff;
-    font-weight: bold;
-    font-size: 14px;
+    padding: 0 16px 0 9px;
 }
 
-#idle_inhibitor {
-    color: #777777;
-    font-size: 15px;
+#idle_inhibitor,
+#pulseaudio.muted,
+#bluetooth.off,
+#bluetooth.disabled,
+#network.disconnected {
+    color: #6b6b6b;
 }
 
+/* Loud on purpose: while this is on, the screen never turns off. */
 #idle_inhibitor.activated {
-    color: #ffffff;
-    background-color: #444444;
+    color: #ff5c5c;
 }
-
-/* ── Battery ────────────────────────────────────────────── */
 
 #battery.warning:not(.charging) {
-    color: #aaaaaa;
+    background: #e0b252;
 }
 
 #battery.critical:not(.charging) {
-    color: #ffffff;
-    background-color: #2a0a0a;
-    animation-name: blink;
-    animation-duration: 0.5s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
+    background: #ff5c5c;
 }
 
-/* ── Quick settings ─────────────────────────────────────── */
+/* ── Popups ─────────────────────────────────────────────── */
 
-#custom-quick-settings {
-    color: #ffffff;
-    font-size: 17px;
-    padding: 2px 13px;
-    margin-right: 8px;
+tooltip,
+menu {
+    background: #141414;
+    border: 1px solid #333333;
+    border-radius: 10px;
 }
 
-#custom-quick-settings:hover {
-    background-color: #2a2a2a;
-}
-
-#network.disconnected {
-    color: #666666;
-}
-
-/* ── Audio muted ────────────────────────────────────────── */
-
-#pulseaudio.muted {
-    color: #444444;
-}
-
-/* ── Blink animation ────────────────────────────────────── */
-
-@keyframes blink {
-    to {
-        background-color: #3a0a0a;
-        color: #ffffff;
-    }
+tooltip label,
+menuitem {
+    color: #e6e6e6;
 }

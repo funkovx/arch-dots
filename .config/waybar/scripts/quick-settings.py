@@ -21,6 +21,7 @@ gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
 
 
+MODES = ("all", "wifi", "bluetooth", "sound", "brightness", "power")
 STYLE = Path(__file__).resolve().parent.parent / "quick-settings.css"
 ROUTE_STATE = Path.home() / ".cache" / "waybar-quick-settings" / "routes.json"
 
@@ -183,21 +184,23 @@ class QuickSettings(Gtk.Application):
             self.refresh()
             self.window.show_all()
             self.wifi_card.set_visible(mode in ("all", "wifi"))
-            self.bluetooth_card.set_visible(mode == "all")
+            self.bluetooth_card.set_visible(mode in ("all", "bluetooth"))
             self.refresh_priority()
             self.quick_audio_card.set_visible(mode == "all")
             self.audio_card.set_visible(mode == "sound")
             self.light_card.set_visible(mode in ("all", "brightness"))
             self.power_card.set_visible(mode == "power")
-            self.title.set_text({"all": "Quick settings", "wifi": "Wi-Fi networks",
+            self.title.set_text({"all": "Quick settings", "wifi": "Wi-Fi networks", "bluetooth": "Bluetooth",
                                  "sound": "Sound settings", "brightness": "Brightness",
                                  "power": "Power mode"}[mode])
             self.wifi_expanded = mode == "wifi"
-            self.bluetooth_expanded = False
+            self.bluetooth_expanded = mode == "bluetooth"
             self.wifi_revealer.set_reveal_child(self.wifi_expanded)
             self.bluetooth_revealer.set_reveal_child(self.bluetooth_expanded)
             if self.wifi_expanded:
                 self.scan_wifi()
+            if self.bluetooth_expanded:
+                self.scan_bluetooth()
             if mode == "sound":
                 self.refresh_audio()
             self.window.present()
@@ -210,8 +213,6 @@ class QuickSettings(Gtk.Application):
         self.window = Gtk.ApplicationWindow(application=self)
         self.window.set_name("quick-settings")
         self.window.set_title("Quick settings")
-        self.window.set_default_size(380, -1)
-        self.window.set_resizable(False)
         self.window.set_decorated(False)
         visual = self.window.get_screen().get_rgba_visual()
         if visual is not None:
@@ -222,16 +223,25 @@ class QuickSettings(Gtk.Application):
         GtkLayerShell.init_for_window(self.window)
         GtkLayerShell.set_namespace(self.window, "waybar-quick-settings")
         GtkLayerShell.set_layer(self.window, GtkLayerShell.Layer.OVERLAY)
-        GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.TOP, True)
-        GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.RIGHT, True)
-        GtkLayerShell.set_margin(self.window, GtkLayerShell.Edge.TOP, 2)
-        GtkLayerShell.set_margin(self.window, GtkLayerShell.Edge.RIGHT, 8)
+        # The transparent window fills everything below the bar, so a click
+        # anywhere outside the panel lands here and closes it.
+        for edge in (GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.RIGHT,
+                     GtkLayerShell.Edge.BOTTOM, GtkLayerShell.Edge.LEFT):
+            GtkLayerShell.set_anchor(self.window, edge, True)
         GtkLayerShell.set_keyboard_mode(self.window, GtkLayerShell.KeyboardMode.ON_DEMAND)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         outer.get_style_context().add_class("panel")
         outer.set_border_width(0)
+        outer.set_size_request(380, -1)
+        outer.set_halign(Gtk.Align.END)
+        outer.set_valign(Gtk.Align.START)
+        outer.set_margin_top(4)
+        outer.set_margin_end(8)
+        self.panel = outer
         self.window.add(outer)
+        self.window.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.window.connect("button-press-event", self.on_click)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         content.set_margin_top(16)
         content.set_margin_bottom(16)
@@ -591,7 +601,8 @@ class QuickSettings(Gtk.Application):
         args = ["nmcli", "device", "wifi", "connect", ssid]
         result = run(*args, timeout=25)
         if result.returncode and security and security != "--":
-            dialog = Gtk.Dialog(title=f"Password: {ssid}", transient_for=self.window, modal=True)
+            self.window.hide()  # the panel would cover the dialog
+            dialog = Gtk.Dialog(title=f"Password: {ssid}")
             dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
             dialog.add_button("Connect", Gtk.ResponseType.OK)
             entry = Gtk.Entry()
@@ -603,6 +614,7 @@ class QuickSettings(Gtk.Application):
             response = dialog.run()
             password = entry.get_text()
             dialog.destroy()
+            self.window.show()
             if response != Gtk.ResponseType.OK or not password:
                 return
             result = run(*args, "password", password, timeout=30)
@@ -692,6 +704,16 @@ class QuickSettings(Gtk.Application):
             return True
         return False
 
+    def on_click(self, window, event):
+        # Events from widgets inside the panel use their own coordinates.
+        x, y = event.x_root, event.y_root
+        _, left, top = window.get_window().get_origin()
+        area = self.panel.get_allocation()
+        inside = (area.x <= x - left < area.x + area.width and area.y <= y - top < area.y + area.height)
+        if not inside:
+            window.hide()
+        return not inside
+
     def on_delete(self, *_):
         self.window.hide()
         return True
@@ -709,7 +731,7 @@ def send_to_existing(path, mode):
 
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("wifi", "sound", "brightness", "power") else "all"
+    mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in MODES[1:] else "all"
     runtime = Path.home() / ".cache" / "waybar-quick-settings"
     runtime.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = runtime / f"waybar-quick-settings-{os.getuid()}.sock"
@@ -742,7 +764,7 @@ def main():
                     return
                 with client:
                     requested = client.recv(32).decode(errors="ignore")
-                if requested in ("all", "wifi", "sound", "brightness", "power"):
+                if requested in MODES:
                     GLib.idle_add(app.open_mode, requested)
 
         threading.Thread(target=listen, daemon=True).start()

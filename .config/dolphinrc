@@ -1,6 +1,7 @@
 MenuBar=Disabled
 
 [General]
+GlobalViewProps=true
 Version=202
 ViewPropsTimestamp=2026,2,25,0,7,54.372
 
@@ -10,9 +11,10 @@ Places Icons Static Size=22
 
 [MainWindow]
 MenuBar=Disabled
+ToolBarsMovable=Disabled
 
 [PreviewSettings]
 Plugins=appimagethumbnail,audiothumbnail,glycin-heif,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,directorythumbnail,imagethumbnail,glycin-image-rs,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,opendocumentthumbnail,glycin-svg,svgthumbnail
 
 [UiSettings]
-ColorScheme=KvDark
+ColorScheme=*

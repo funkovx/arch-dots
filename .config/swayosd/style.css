@@ -1,0 +1,30 @@
+window#osd {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+}
+
+window#osd #container {
+    margin: 12px 18px;
+}
+
+window#osd image,
+window#osd label {
+    color: #ededed;
+}
+
+window#osd progressbar,
+window#osd trough,
+window#osd progress {
+    min-height: 4px;
+    border: none;
+    border-radius: 4px;
+}
+
+window#osd trough {
+    background: #3a3a3a;
+}
+
+window#osd progress {
+    background: #ededed;
+}

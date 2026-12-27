@@ -1,0 +1,43 @@
+* {
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+}
+
+.control-center,
+.notification {
+    background: #141414;
+    color: #ededed;
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    box-shadow: none;
+}
+
+.control-center {
+    padding: 8px;
+}
+
+.control-center .notification {
+    background: #1e1e1e;
+}
+
+.notification-content {
+    padding: 10px;
+}
+
+.summary {
+    font-weight: 700;
+    color: #ededed;
+}
+
+.body,
+.time {
+    color: #a8a8a8;
+}
+
+.close-button,
+.widget-title > button {
+    background: #2b2b2b;
+    color: #ededed;
+    border: none;
+    box-shadow: none;
+}
