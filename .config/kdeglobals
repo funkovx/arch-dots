@@ -2,7 +2,7 @@
 AccentColor=142,142,147
 ColorScheme=NightMono
 Name=NightMono
-fixed=JetBrainsMono Nerd Font Mono,10,-1,5,50,0,0,0,0,0
+fixed=GeistMono Nerd Font Mono,10,-1,5,50,0,0,0,0,0
 font=Inter,10,-1,5,50,0,0,0,0,0
 menuFont=Inter,10,-1,5,50,0,0,0,0,0
 smallestReadableFont=Inter,8,-1,5,50,0,0,0,0,0

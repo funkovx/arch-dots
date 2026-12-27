@@ -11,7 +11,7 @@ ui gtk-theme adw-gtk3-dark
 ui icon-theme NightLED
 ui font-name "Inter 10.5"
 ui document-font-name "Inter 10.5"
-ui monospace-font-name "JetBrainsMono Nerd Font 10.5"
+ui monospace-font-name "GeistMono Nerd Font 10.5"
 ui font-antialiasing grayscale
 ui font-hinting none
 gsettings set org.gnome.desktop.wm.preferences button-layout ":close" 2>/dev/null || true

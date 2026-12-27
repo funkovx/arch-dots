@@ -6,7 +6,7 @@ PKG_MINIMAL=(git curl htop zsh zsh-autosuggestions networkmanager base-devel fas
 PKG_EXTENDED=(
     firefox nautilus sushi gvfs gvfs-mtp file-roller adw-gtk-theme dolphin ark mpv hyprland waybar kitty hyprlock hyprpolkitagent
     greetd greetd-tuigreet rofi swaybg swaync swayosd
-    inter-font noto-fonts noto-fonts-emoji ttf-jetbrains-mono-nerd papirus-icon-theme
+    inter-font noto-fonts noto-fonts-emoji otf-geist-mono-nerd ttf-jetbrains-mono-nerd papirus-icon-theme
     code telegram-desktop qemu-full virt-manager libvirt dnsmasq
     breeze breeze-icons plasma-integration qt5-wayland qt6-wayland hypridle xdg-utils
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
