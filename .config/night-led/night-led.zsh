@@ -229,10 +229,16 @@ add-zsh-hook preexec _nl_focus_off
 () {
   local c
   if (( $+commands[grc] )); then
-    for c in df dig findmnt free ifconfig lsblk lsof mount netstat nmap ping ping6 ps ss traceroute traceroute6 whois; do
+    for c in df dig findmnt free ifconfig lsblk lsof mount nmap ping ping6 ps ss traceroute traceroute6 whois; do
       (( $+commands[$c] )) && functions[$c]="grc --colour=auto ${commands[$c]} \"\$@\""
     done
-    (( $+commands[arp] )) && functions[arp]="grc --colour=auto -c conf.ifconfig ${commands[arp]} \"\$@\""
+    # On macOS these two lose output when grc starts them, so pipe instead.
+    for c in arp:ifconfig netstat:netstat; do
+      (( $+commands[${c%%:*}] )) && functions[${c%%:*}]="
+        [[ -t 1 ]] || { ${commands[${c%%:*}]} \"\$@\"; return }
+        ${commands[${c%%:*}]} \"\$@\" | grcat conf.${c#*:}
+        return \$pipestatus[1]"
+    done
   fi
   [[ $OSTYPE == linux* ]] && alias ip='ip -color=auto'
   return 0
