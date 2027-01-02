@@ -1,0 +1,11 @@
+#!/bin/bash
+# PDF viewer window. Printing, protected and damaged files go to Firefox.
+one() {
+  local f; f=$(realpath -- "$1") || return
+  qml6 ~/.local/share/night-pdf/pdf.qml -- "$f"
+  local rc=$?
+  (( rc > 0 && rc < 128 )) || return 0
+  firefox --new-window "$(python3 -c 'import pathlib,sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$f")"
+}
+for f in "$@"; do one "$f" & done
+wait

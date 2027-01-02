@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""USB drive notifications: connected, mounted, still writing, safe to unplug."""
+import os
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+UD = "org.freedesktop.UDisks2"
+BLOCK, FS, DRIVE, JOB = UD + ".Block", UD + ".Filesystem", UD + ".Drive", UD + ".Job"
+LOOPS = bool(os.environ.get("USB_NOTIFY_LOOP"))  # test with a file instead of a drive
+
+system = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+session = Gio.bus_get_sync(Gio.BusType.SESSION)
+known = {}   # block device path -> {"name", "drive", "mounted"}
+jobs = {}    # job path -> {"dev", "timer"}
+bubbles = {} # drive -> notification id, so a new one replaces the old
+
+
+def notify(key, title, body, icon="drive-removable-media-usb", ms=5000, urgent=False):
+    hints = {"urgency": GLib.Variant("y", 2 if urgent else 1)}
+    args = GLib.Variant("(susssasa{sv}i)", ("USB drive", bubbles.get(key, 0), icon, title, body, [], hints, ms))
+
+    print(title, "|", body, flush=True)
+
+    def done(bus, res):
+        try:
+            bubbles[key] = bus.call_finish(res).unpack()[0]
+        except GLib.Error as e:
+            print(e.message, flush=True)
+    session.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                 "Notify", args, None, Gio.DBusCallFlags.NONE, 3000, None, done)
+
+
+def props(path, iface):
+    try:
+        return system.call_sync(UD, path, "org.freedesktop.DBus.Properties", "GetAll", GLib.Variant("(s)", (iface,)),
+                                None, Gio.DBusCallFlags.NONE, 3000, None).unpack()[0]
+    except GLib.Error:
+        return {}
+
+
+def add(path, ifaces):
+    if FS not in ifaces or path in known:
+        return
+    b = ifaces.get(BLOCK) or props(path, BLOCK)
+    if b.get("HintIgnore"):
+        return
+    d = props(b["Drive"], DRIVE) if b.get("Drive", "/") != "/" else {}
+    usb = d.get("ConnectionBus") in ("usb", "sdio") or d.get("Removable")
+    if not usb and not (LOOPS and "/loop" in path):
+        return
+    name = b.get("IdLabel") or " ".join(filter(None, (d.get("Vendor"), d.get("Model")))) or "USB drive"
+    known[path] = {"name": name, "drive": b["Drive"] if d else path, "mounted": bool(ifaces[FS].get("MountPoints")), "asked": False, "timer": 0, "size": b.get("Size", 0)}
+
+
+def size(n):
+    return f"{n / 1e9:.0f} GB" if n >= 1e9 else f"{n / 1e6:.0f} MB"
+
+
+hello = {}  # drive -> timer: one message even with several partitions
+
+
+def greet(drive):
+    hello.pop(drive, None)
+    parts = [v for v in known.values() if v["drive"] == drive]
+    if parts and not any(v["mounted"] for v in parts):
+        big = max(parts, key=lambda v: v["size"])
+        notify(drive, "USB drive connected", f"{big['name']}, {size(big['size'])}. Open it in Files")
+    return False
+
+
+def others(dev):
+    """Partitions of the same drive that are still mounted."""
+    return [v["name"] for p, v in known.items() if p != dev and v["drive"] == known[dev]["drive"] and v["mounted"]]
+
+
+def free(dev):
+    v = known[dev]
+    left = others(dev)
+    if left:
+        notify(v["drive"], "Don't unplug yet", "Still mounted: " + ", ".join(left))
+    else:
+        notify(v["drive"], "Safe to unplug", f"{v['name']} has been ejected")
+
+
+def on_added(_c, _s, _p, _i, _n, args):
+    path, ifaces = args.unpack()
+    fresh = path not in known
+    add(path, ifaces)
+    if fresh and path in known:
+        d = known[path]["drive"]
+        if d in hello:
+            GLib.source_remove(hello[d])
+        hello[d] = GLib.timeout_add(700, greet, d)
+    j = ifaces.get(JOB)
+    if j and j.get("Operation") in ("filesystem-unmount", "drive-eject", "drive-power-off"):
+        # ejected on request, not pulled out
+        for p, v in known.items():
+            if p in j.get("Objects", []) or v["drive"] in j.get("Objects", []):
+                v["asked"] = True
+    if j and j.get("Operation") == "filesystem-unmount":
+        dev = next((o for o in j.get("Objects", []) if o in known), None)
+        if dev:
+            def slow():
+                jobs[path]["timer"] = 0
+                v = known.get(dev)
+                if v:
+                    notify(v["drive"], "Don't unplug", f"Data is still being written to {v['name']}", "dialog-warning", 0, True)
+                return False
+            jobs[path] = {"dev": dev, "timer": GLib.timeout_add(600, slow)}
+
+
+def on_completed(_c, _s, path, _i, _n, args):
+    j = jobs.pop(path, None)
+    if not j:
+        return
+    if j["timer"]:
+        GLib.source_remove(j["timer"])
+    ok, message = args.unpack()
+    v = known.get(j["dev"])
+    if v and not ok:
+        busy = "busy" in message.lower()
+        notify(v["drive"], "Can't eject", f"{v['name']} is in use. Close its files and try again" if busy else f"{v['name']}: {message[:120]}",
+               "dialog-warning", 8000, True)
+
+
+def on_changed(_c, _s, path, _i, _n, args):
+    iface, changed, _ = args.unpack()
+    v = known.get(path)
+    if iface != FS or not v or "MountPoints" not in changed:
+        return
+    now = bool(changed["MountPoints"])
+    was, v["mounted"] = v["mounted"], now
+    if now:
+        v["asked"] = False
+        if not was:
+            where = bytes(changed["MountPoints"][0]).rstrip(b"\0").decode(errors="replace")
+            notify(v["drive"], f"{v['name']} mounted", f"{size(v['size'])}, {where}")
+    if was and not now:
+        if v["asked"]:
+            free(path)
+            return
+
+        # no request: wait to see whether the device itself disappears
+        def later():
+            v["timer"] = 0
+            if path in known and not v["mounted"]:
+                free(path)
+            return False
+        v["timer"] = GLib.timeout_add(1500, later)
+
+
+def on_removed(_c, _s, _p, _i, _n, args):
+    path, ifaces = args.unpack()
+    if path in known and (BLOCK in ifaces or FS in ifaces):
+        v = known.pop(path)
+        if v["timer"]:
+            GLib.source_remove(v["timer"])
+        if (v["mounted"] or v["timer"]) and not v["asked"]:
+            notify(v["drive"], "Unplugged without ejecting", f"Check recent files on {v['name']}", "dialog-warning", 10000, True)
+
+
+def sub(iface, member, cb):
+    system.signal_subscribe(UD, iface, member, None, None, Gio.DBusSignalFlags.NONE, cb)
+
+
+sub("org.freedesktop.DBus.ObjectManager", "InterfacesAdded", on_added)
+sub("org.freedesktop.DBus.ObjectManager", "InterfacesRemoved", on_removed)
+sub("org.freedesktop.DBus.Properties", "PropertiesChanged", on_changed)
+sub(JOB, "Completed", on_completed)
+for p, i in system.call_sync(UD, "/org/freedesktop/UDisks2", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", None,
+                             None, Gio.DBusCallFlags.NONE, 10000, None).unpack()[0].items():
+    add(p, i)
+print("watching, connected now:", [v["name"] for v in known.values()], flush=True)
+GLib.MainLoop().run()

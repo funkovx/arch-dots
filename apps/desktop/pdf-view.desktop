@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PDF
+Comment=PDF viewer
+Exec=@HOME@/.local/bin/pdf-view %F
+Icon=application-pdf
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;

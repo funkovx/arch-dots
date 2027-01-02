@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Text
+Comment=View and edit text files
+Exec=@HOME@/.local/bin/night-text %F
+Icon=accessories-text-editor
+Terminal=false
+Categories=Utility;TextEditor;
+StartupWMClass=night-text
+MimeType=text/plain;

@@ -29,5 +29,8 @@ screenshots-private/
 # Python bytecode
 __pycache__/
 
+# Rust build output
+target/
+
 # Night LED animation mode, chosen per machine
 .config/night-led/mode
