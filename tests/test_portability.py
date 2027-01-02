@@ -242,6 +242,15 @@ class Portability(unittest.TestCase):
             backups = list((home / "state/dotfiles/backups").glob("*/.zshrc"))
             self.assertEqual([path.read_text() for path in backups], [original])
 
+    def test_own_apps_are_default_and_installed(self):
+        mime = (ROOT / ".config/mimeapps.list").read_text()
+        install = (ROOT / "lib/install-common.sh").read_text()
+        for name in ("night-photo", "night-text", "pdf-view"):
+            launcher = (ROOT / f"apps/desktop/{name}.desktop").read_text()
+            self.assertIn(f"Exec=@HOME@/.local/bin/{name} %F", launcher)
+            self.assertIn(f"={name}.desktop", mime)
+            self.assertIn(name, install)
+
 
 if __name__ == "__main__":
     unittest.main()

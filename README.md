@@ -38,6 +38,8 @@ configuration. Local edits are stashed first.
 - `Super+,` opens a searchable list of settings and shortcuts.
 - `Super+V` opens the clipboard history, `Super+Escape` the lock and power menu.
 - `Space` previews the selected file in Files.
+- Images, PDF and text files open in the viewers from `apps/`; USB drives report when
+  they are safe to unplug.
 - `why-awake` shows what keeps the screen from turning off.
 - `blackhole` replays the terminal animation; `night-led off` disables it.
 

@@ -14,5 +14,6 @@ PKG_EXTENDED=(
     brightnessctl playerctl jq
     bluez bluez-utils pipewire pipewire-pulse wireplumber libpulse
     gtk3 gtk-layer-shell python-gobject power-profiles-daemon libnotify
+    udisks2 rust qt6-declarative qt6-webengine qt6-imageformats kimageformats
 )
 PKG_AUR_EXTENDED=(hyprshot libinput-gestures)

@@ -1,6 +1,6 @@
 -- ~/.config/hypr/hyprland.lua
--- Переписано с hyprlang (.conf) на Lua для Hyprland 0.55+
--- Справка: https://wiki.hypr.land/Configuring/Start/
+-- Lua configuration for Hyprland 0.55+
+-- Reference: https://wiki.hypr.land/Configuring/Start/
 
 ------------------
 ---- MONITORS ----
@@ -33,6 +33,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
     hl.exec_cmd("swayosd-server")
+    hl.exec_cmd("~/.local/bin/usb-notify")
     -- Without this cache Dolphin asks which application to use for every file.
     hl.exec_cmd("kbuildsycoca6 --noincremental")
     hl.exec_cmd("command -v throne >/dev/null 2>&1 && throne", { workspace = "9 silent" })
@@ -256,7 +257,7 @@ hl.window_rule({
     float = true,
 })
 
--- imv (просмотр изображений)
+-- imv (fallback image viewer)
 hl.window_rule({
     name = "imv-floating",
     match = { class = "imv" },
@@ -265,7 +266,15 @@ hl.window_rule({
     size = "80% 80%",
 })
 
--- nmtui (сетевой менеджер)
+-- Image viewer: the window takes the size of the photo
+hl.window_rule({
+    name = "night-photo",
+    match = { initial_title = "^Photo: .*" },
+    float = true,
+    center = true,
+})
+
+-- nmtui (network manager)
 hl.window_rule({
     name = "nmtui-menu",
     match = { class = "nmtui-float" },

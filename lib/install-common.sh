@@ -79,6 +79,40 @@ EOF
     fi
 }
 
+# Own programs are copied rather than linked, so a pull never breaks a running one.
+install_apps() {
+    local bin="$HOME/.local/bin" share="${XDG_DATA_HOME:-$HOME/.local/share}" app file
+    mkdir -p "$bin" "$share/applications"
+    for app in night-photo night-pdf; do
+        mkdir -p "$share/$app"
+        install -m644 "$DOTFILES_DIR/apps/$app/"*.qml "$share/$app/"
+    done
+    install -m755 "$DOTFILES_DIR/apps/night-photo/night-photo" "$share/night-photo/night-photo"
+    ln -sf -- "$share/night-photo/night-photo" "$bin/night-photo"
+    install -m755 "$DOTFILES_DIR/apps/night-pdf/pdf-view" "$DOTFILES_DIR/apps/usb-notify/usb-notify" "$bin/"
+    for file in "$DOTFILES_DIR"/apps/desktop/*.desktop; do
+        sed "s#@HOME@#$HOME#g" "$file" > "$share/applications/$(basename -- "$file")"
+    done
+    update-desktop-database "$share/applications" 2>/dev/null || true
+    build_text_editor "$bin/night-text"
+}
+
+# Rebuilt only when the source changes.
+build_text_editor() {
+    local out=$1 source="$DOTFILES_DIR/apps/night-text" stamp sum target
+    stamp="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/night-text.sum"
+    sum=$(cat "$source/src/main.rs" "$source/Cargo.lock" | sha256sum | cut -d' ' -f1)
+    [[ -x "$out" && "$(cat "$stamp" 2>/dev/null)" == "$sum" ]] && return 0
+    command -v cargo >/dev/null || { echo "  cargo not found, skipping night-text"; return 0; }
+    target=$(mktemp -d)
+    if cargo build --release --locked --manifest-path "$source/Cargo.toml" --target-dir "$target"; then
+        install -m755 "$target/release/night-text" "$out"
+        mkdir -p "$(dirname -- "$stamp")"
+        echo "$sum" > "$stamp"
+    fi
+    rm -rf -- "$target"
+}
+
 link_configs() {
     local folder file
     for folder in hypr kitty waybar gtk-3.0 gtk-4.0 fontconfig autostart rofi swayosd swaync; do
@@ -92,4 +126,5 @@ link_configs() {
     safe_link "$DOTFILES_DIR/.local/share/dolphin/view_properties/global/.directory" \
         "$HOME/.local/share/dolphin/view_properties/global/.directory"
     build_icon_theme
+    install_apps
 }
