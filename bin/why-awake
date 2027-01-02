@@ -16,7 +16,7 @@ for other in swayidle xautolock xidlehook caffeine; do
     pgrep -x "$other" >/dev/null && report "$other is running next to hypridle"
 done
 
-[[ -e "${XDG_RUNTIME_DIR:-/run/user/$UID}/qfunk-game-mode/state.json" ]] &&
+[[ -e "${XDG_RUNTIME_DIR:-/run/user/$UID}/dotfiles-game-mode/state.json" ]] &&
     report "game mode is on: Super+G switches it off"
 
 while IFS= read -r line; do

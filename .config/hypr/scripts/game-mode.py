@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
-STATE_DIR = RUNTIME / "qfunk-game-mode"
+STATE_DIR = RUNTIME / "dotfiles-game-mode"
 STATE_FILE = STATE_DIR / "state.json"
 
 

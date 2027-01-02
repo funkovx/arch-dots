@@ -160,7 +160,7 @@ def bluetooth_devices(include_unnamed=False):
 
 class QuickSettings(Gtk.Application):
     def __init__(self, initial_mode):
-        super().__init__(application_id="com.qfunk.WaybarQuickSettings")
+        super().__init__(application_id="io.github.arch_dots.QuickSettings")
         self.window = None
         self.mode = None
         self.initial_mode = initial_mode
