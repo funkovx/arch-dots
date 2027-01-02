@@ -189,9 +189,19 @@ bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"), "Notifications"
 bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprshot -m region -o ~/Pictures/Screenshots -f screenshot_$(date +%Y-%m-%d_%H-%M).png"), "Screenshot of an area")
 
 bind(mainMod .. " + Q", hl.dsp.window.close(), "Close window")
-bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 1 }), "Maximize window")
-bind(mainMod .. " + U", hl.dsp.window.fullscreen({ mode = 0 }), "Fullscreen")
-bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }), "Float window")
+bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 0 }), "Fullscreen")
+bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = 1 }), "Maximize window")
+-- Detached windows float in the centre, the same key tiles them back
+bind(mainMod .. " + D", function()
+    local w, m = hl.get_active_window(), hl.get_active_monitor()
+    if not w or not m then return end
+    local floated = w.floating
+    if (w.fullscreen or 0) > 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = w.fullscreen == 1 and 1 or 0 })) end
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    if floated then return end
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(m.width / m.scale * 0.62), y = math.floor(m.height / m.scale * 0.72) }))
+    hl.dispatch(hl.dsp.window.center())
+end, "Detach window or tile it back")
 
 bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), "Lock screen")
 bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/hypr/scripts/game-mode.py"), "Game mode")
